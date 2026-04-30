@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ir para Palma com a MIKI?</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #ffe1ec, #dff3ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card {
+      width: min(92vw, 520px);
+      min-height: 330px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.14);
+      padding: 42px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 44px);
+      color: #222;
+      line-height: 1.08;
+      text-transform: uppercase;
+    }
+
+    p {
+      margin: 14px 0 34px;
+      color: #666;
+      font-size: 17px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 120px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 34px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, left 0.2s ease, top 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+      user-select: none;
+    }
+
+    #yesBtn {
+      position: absolute;
+      left: 105px;
+      top: 24px;
+      background: #18b26b;
+      color: white;
+      z-index: 2;
+    }
+
+    #noBtn {
+      position: absolute;
+      right: 105px;
+      top: 24px;
+      background: #ff4d6d;
+      color: white;
+      z-index: 1;
+    }
+
+    #noBtn:hover {
+      transform: scale(1.08);
+    }
+
+    .message {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 22px;
+      color: #ff4d6d;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      animation: floatUp 1.2s ease forwards;
+    }
+
+    @keyframes floatUp {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(-80px) scale(1.6);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 34px 20px;
+      }
+
+      #yesBtn {
+        left: 40px;
+      }
+
+      #noBtn {
+        right: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card" id="card">
+    <div class="emoji">🌴✈️💘</div>
+
+    <h1>Ir para Palma com a MIKI?</h1>
+
+    <p>Escolhe com responsabilidade.</p>
+
+    <div class="buttons" id="buttonArea">
+      <button id="yesBtn">SIM</button>
+      <button id="noBtn">NÃO</button>
+    </div>
+
+    <div class="message" id="message">
+      Resposta errada. A opção certa está ali ao lado 😌
+    </div>
+  </main>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const buttonArea = document.getElementById('buttonArea');
+    const message = document.getElementById('message');
+
+    let escapeCount = 0;
+
+    function moveYesButton() {
+      const areaRect = buttonArea.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+
+      escapeCount += 1;
+
+      const noLeftInsideArea = noRect.left - areaRect.left;
+      const noTopInsideArea = noRect.top - areaRect.top;
+
+      const offsetX = escapeCount % 2 === 0 ? -95 : 95;
+      const offsetY = escapeCount % 3 === 0 ? 58 : -8;
+
+      let newLeft = noLeftInsideArea + offsetX;
+      let newTop = noTopInsideArea + offsetY;
+
+      const maxLeft = areaRect.width - yesRect.width;
+      const maxTop = areaRect.height - yesRect.height;
+
+      newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+      newTop = Math.max(0, Math.min(newTop, maxTop));
+
+      yesBtn.style.left = `${newLeft}px`;
+      yesBtn.style.top = `${newTop}px`;
+
+      message.classList.add('show');
+
+      setTimeout(() => {
+        message.classList.remove('show');
+      }, 1200);
+    }
+
+    function celebrateNo() {
+      noBtn.textContent = 'BOA ESCOLHA 😎';
+      noBtn.style.transform = 'scale(1.12)';
+
+      for (let i = 0; i < 18; i++) {
+        const heart = document.createElement('div');
+
+        heart.className = 'heart';
+        heart.textContent = ['🌴', '💘', '✈️', '😂'][Math.floor(Math.random() * 4)];
+        heart.style.left = `${Math.random() * window.innerWidth}px`;
+        heart.style.top = `${window.innerHeight - 60 + Math.random() * 30}px`;
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 1300);
+      }
+    }
+
+    yesBtn.addEventListener('mouseenter', moveYesButton);
+    yesBtn.addEventListener('mousedown', moveYesButton);
+
+    yesBtn.addEventListener('touchstart', function(event) {
+      event.preventDefault();
+      moveYesButton();
+    }, { passive: false });
+
+    noBtn.addEventListener('click', celebrateNo);
+  </script>
+</body>
+</html>
